@@ -1,6 +1,8 @@
 'use client'
+import React from "react"
 
 import { ImageType } from "../types"
+import { Nullable } from "vitest/utils.js"
 
 interface DisplayProps {
     _score: number
@@ -9,7 +11,7 @@ interface DisplayProps {
     artist_display: string
 }
 
-const Display: React.FC<DisplayProps> = (image) => {
+const Display: React.FC<DisplayProps> = (image: DisplayProps) => {
     const { title, image_id, artist_display } = image
     return (
         <div style={{ 
@@ -51,13 +53,15 @@ const filterOutNudity = (data: ImageType[]) => {
 const Results = ({ isLoading, data }: ResultsProps): JSX.Element => {
     if(isLoading) return <></>
     let sanitizedData = filterOutNudity(
-        data.sort((a: ImageType, b: ImageType) => b._score - a._score)
+        [...data].sort((a: ImageType, b: ImageType) => (b._score ?? 0) - (a._score ?? 0))
     )
     return (
         <div style={{ display: 'flex', flexWrap: 'wrap' }}>
-            {sanitizedData.map((image, i) => 
-                <Display key={i} {...image} />
-            )}
+            {sanitizedData.map((image, i) => (
+                 ( <Display key={image.image_id} {...image} />)
+            ))}
+            
+           
         </div>
     )
 }

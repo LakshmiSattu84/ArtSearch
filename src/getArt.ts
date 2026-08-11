@@ -8,8 +8,24 @@ const fields = [
     'artist_display'
 ]
 
-export const artFetcher = async (search: string = '') => {
-    return fetch(`https://api.artic.edu/api/v1/artworks/search?q=${search}&fields=${fields.join(',')}`)
-        .then(r => r.json())
-        .then(({ data }: Response) => data as ImageType[])
+export const artFetcher = async (
+  search: string,
+  signal?: AbortSignal
+): Promise<ImageType[]> => {
+  const params = new URLSearchParams({
+    q: search.trim(),
+    fields: fields.join(','),
+  })
+
+  const response = await fetch(
+    `https://api.artic.edu/api/v1/artworks/search?${params}`,
+    { signal }
+  )
+
+  if (!response.ok) {
+    throw new Error(`Art search failed with status ${response.status}`)
+  }
+
+  const result: Response = await response.json()
+  return result.data
 }
